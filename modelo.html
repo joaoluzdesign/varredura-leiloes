@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leilões infrutíferos em SP</title>
+<style>
+:root{--bg:#f4f5f3;--sup:#fff;--tx:#1b211d;--t2:#5c665f;--ln:#dbe0dc;--ac:#14603f;--acs:#e0eee6;--av:#8a4b00;--avs:#fbecd6}
+@media(prefers-color-scheme:dark){:root{--bg:#131714;--sup:#1c211e;--tx:#e9eeea;--t2:#9eaaa2;--ln:#303833;--ac:#7fd0a6;--acs:#1f3a2d;--av:#f0b867;--avs:#3b2c14}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:32px 20px 60px}h1{font-size:28px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--t2);margin:0 0 22px}.falha{background:var(--avs);color:var(--av);padding:10px 14px;border-radius:8px;margin-bottom:16px}
+form{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:18px}label{display:grid;gap:4px;font-size:13px;color:var(--t2)}
+input,select{font:inherit;color:var(--tx);background:var(--sup);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;height:40px}
+input[type=number]{width:110px}#q{width:220px}.ck{display:flex;align-items:center;gap:7px;height:40px;font-size:14px;color:var(--tx)}.ck input{height:18px;width:18px;accent-color:var(--ac)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#n{font-weight:600;margin:0 0 10px}.tab{overflow-x:auto;background:var(--sup);border:1px solid var(--ln);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:920px}th{text-align:left;font-size:13px;font-weight:600;color:var(--t2);padding:11px 14px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:13px 14px;border-bottom:1px solid var(--ln);vertical-align:top}tr:last-child td{border:0}
+.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}a{color:var(--ac);font-weight:600;text-decoration:none}a:hover{text-decoration:underline}
+small{display:block;color:var(--t2);font-size:13px}.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--acs);color:var(--ac);margin:0 4px 3px 0}.al{background:var(--avs);color:var(--av)}
+.vz{padding:44px;text-align:center;color:var(--t2)}
+</style></head><body><main>
+<h1>Leilões infrutíferos em São Paulo</h1><p class="sub" id="sub"></p><div id="falhas"></div>
+<form onsubmit="return false">
+<label>Buscar<input id="q" type="search" placeholder="modelo, cidade..."></label>
+<label>Categoria<select id="cat"></select></label>
+<label>Ano a partir de<input id="ano" type="number" value="2000"></label>
+<label>Lance até (R$)<input id="max" type="number" min="0" step="1000"></label>
+<label>Situação<select id="sit"></select></label>
+<label>Ordenar<select id="ord"><option value="ano">Mais novos</option><option value="minimo">Menor lance</option><option value="desc">Maior desconto</option><option value="proxima">Próxima data</option></select></label>
+<label class="ck"><input id="suc" type="checkbox">Esconder sucata</label>
+<label class="ck"><input id="nov" type="checkbox">Só novidades</label>
+</form><p id="n" aria-live="polite"></p>
+<div class="tab"><table><thead><tr><th>Lote</th><th>Ano</th><th>Situação</th><th class="r">Avaliação</th><th class="r">Lance mínimo</th><th>Próxima data</th></tr></thead><tbody id="tb"></tbody></table><div class="vz" id="vz" hidden>Nada com esses filtros. Tente outra categoria ou um ano menor.</div></div>
+</main><script>
+const D=/*DADOS*/null,$=i=>document.getElementById(i);
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const R=v=>v==null?'–':v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const dt=s=>s?new Date(s).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'–';
+const desc=x=>x.avaliacao&&x.minimo&&x.minimo<x.avaliacao?1-x.minimo/x.avaliacao:0;
+$('sub').textContent=`Varredura de ${D.em}. `+D.resumo.filter(r=>r.ok).map(r=>`${r.fonte}: ${r.achados} sem lance em ${r.lidos} lidos`).join(' · ');
+$('falhas').innerHTML=D.resumo.filter(r=>!r.ok).map(r=>`<p class="falha">${E(r.fonte)} não respondeu nesta varredura (${E(r.erro)}). Os lotes dele são da última leitura.</p>`).join('');
+const op=(id,k,todos)=>{const c={};D.lotes.forEach(x=>c[x[k]]=(c[x[k]]||0)+1);$(id).innerHTML=`<option value="">${todos}</option>`+Object.keys(c).sort().map(v=>`<option value="${E(v)}">${E(v)} (${c[v]})</option>`).join('')};
+op('cat','categoria','Todas');op('sit','situacao','Todas');if(D.lotes.some(x=>x.categoria==='Carros'))$('cat').value='Carros';
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function ver(){
+ const q=norm($('q').value),a=+$('ano').value,m=+$('max').value,o=$('ord').value;let semAno=0;
+ const l=D.lotes.filter(x=>{
+  if($('cat').value&&x.categoria!==$('cat').value||$('sit').value&&x.situacao!==$('sit').value)return false;
+  if(q&&!norm(x.titulo+' '+x.cidade+' '+x.leiloeiro).includes(q)||m&&(x.minimo??1e15)>m)return false;
+  if($('suc').checked&&x.alertas.includes('sucata')||$('nov').checked&&!x.novo)return false;
+  if(a&&x.ano&&x.ano<a)return false;
+  if(x.categoria==='Carros'&&!x.ano)semAno++;return true});
+ const f={ano:(p,s)=>(s.ano||0)-(p.ano||0),minimo:(p,s)=>(p.minimo??1e15)-(s.minimo??1e15),desc:(p,s)=>desc(s)-desc(p),proxima:(p,s)=>(p.proxima||'9').localeCompare(s.proxima||'9')};
+ l.sort(f[o]);
+ $('n').textContent=`${l.length} ${l.length===1?'lote':'lotes'}`+(semAno?`, ${semAno} sem ano informado no anúncio`:'');
+ $('tb').innerHTML=l.map(x=>`<tr><td><a href="${/^https:/.test(x.url)?E(x.url):'#'}" target="_blank" rel="noopener noreferrer">${E(x.titulo)}</a><small>${E(x.cidade)} · ${E(x.leiloeiro)}</small>${x.novo?'<span class="tag">novo</span>':''}${x.alertas.map(t=>`<span class="tag al">${E(t)}</span>`).join('')}</td><td>${x.ano||'–'}</td><td>${E(x.situacao)}<small>${x.sem_lance_em} de ${x.total_pracas} datas sem lance${x.propostas?` · ${x.propostas} proposta(s)`:''}</small></td><td class="r">${R(x.avaliacao)}</td><td class="r"><strong>${R(x.minimo)}</strong>${desc(x)?`<small>${Math.round(desc(x)*100)}% abaixo</small>`:''}</td><td>${dt(x.proxima)}<small>última falha ${dt(x.ultima_falha)}</small></td></tr>`).join('');
+ $('vz').hidden=!!l.length}
+document.querySelector('form').addEventListener('input',ver);ver();
+</script></body></html>
