@@ -29,3 +29,7 @@ Mega Leilões, Grupo Lance, D1Lance e Leilões Judiciais (este pelo sitemap e pe
 Ficaram de fora os sites que bloqueiam robôs, como Sodré Santoro, Superbid, Milan e Lance Já.
 
 Se um site mudar de layout, o relatório avisa que a fonte falhou e mantém os lotes da última leitura. Cada fonte é uma função em `varredura.py`, registrada em `FONTES`.
+
+## Página pública
+
+https://joaoluzdesign.github.io/varredura-leiloes/ mostra a última varredura publicada. Para atualizar, rode a varredura, copie `saida/relatorio.html` para `docs/index.html` e envie ao GitHub.
