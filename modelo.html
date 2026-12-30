@@ -17,6 +17,10 @@ td{padding:13px 14px;border-bottom:1px solid var(--ln);vertical-align:top}tr:las
 .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}a{color:var(--ac);font-weight:600;text-decoration:none}a:hover{text-decoration:underline}
 small{display:block;color:var(--t2);font-size:13px}.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--acs);color:var(--ac);margin:0 4px 3px 0}.al{background:var(--avs);color:var(--av)}
 .vz{padding:44px;text-align:center;color:var(--t2)}
+@media(max-width:720px){main{padding:24px 16px 48px}#q{width:100%}form>label:first-child{width:100%}
+table{min-width:0}thead{display:none}tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:14px;border-bottom:1px solid var(--ln)}tr:last-child{border:0}
+td{padding:0;border:0}td:first-child,td:nth-child(3){grid-column:1/-1}td:nth-child(2){display:none}.r{text-align:left}
+td:nth-child(n+4)::before{display:block;font-size:12.5px;color:var(--t2)}td:nth-child(4)::before{content:"Avaliação"}td:nth-child(5)::before{content:"Lance mínimo"}td:nth-child(6)::before{content:"Próxima data"}td:nth-child(6){grid-column:1/-1}}
 </style></head><body><main>
 <h1>Leilões infrutíferos em São Paulo</h1><p class="sub" id="sub"></p><div id="falhas"></div>
 <form onsubmit="return false">
@@ -53,7 +57,7 @@ function ver(){
  const f={ano:(p,s)=>(s.ano||0)-(p.ano||0),minimo:(p,s)=>(p.minimo??1e15)-(s.minimo??1e15),desc:(p,s)=>desc(s)-desc(p),proxima:(p,s)=>(p.proxima||'9').localeCompare(s.proxima||'9')};
  l.sort(f[o]);
  $('n').textContent=`${l.length} ${l.length===1?'lote':'lotes'}`+(semAno?`, ${semAno} sem ano informado no anúncio`:'');
- $('tb').innerHTML=l.map(x=>`<tr><td><a href="${/^https:/.test(x.url)?E(x.url):'#'}" target="_blank" rel="noopener noreferrer">${E(x.titulo)}</a><small>${E(x.cidade)} · ${E(x.leiloeiro)}</small>${x.novo?'<span class="tag">novo</span>':''}${x.alertas.map(t=>`<span class="tag al">${E(t)}</span>`).join('')}</td><td>${x.ano||'–'}</td><td>${E(x.situacao)}<small>${x.sem_lance_em} de ${x.total_pracas} datas sem lance${x.propostas?` · ${x.propostas} proposta(s)`:''}</small></td><td class="r">${R(x.avaliacao)}</td><td class="r"><strong>${R(x.minimo)}</strong>${desc(x)?`<small>${Math.round(desc(x)*100)}% abaixo</small>`:''}</td><td>${dt(x.proxima)}<small>última falha ${dt(x.ultima_falha)}</small></td></tr>`).join('');
+ $('tb').innerHTML=l.map(x=>`<tr><td><a href="${/^https:/.test(x.url)?E(x.url):'#'}" target="_blank" rel="noopener noreferrer">${E(x.titulo)}</a><small>${x.ano?x.ano+' · ':''}${E(x.cidade)} · ${E(x.leiloeiro)}</small>${x.novo?'<span class="tag">novo</span>':''}${x.alertas.map(t=>`<span class="tag al">${E(t)}</span>`).join('')}</td><td>${x.ano||'–'}</td><td>${E(x.situacao)}<small>${x.sem_lance_em} de ${x.total_pracas} datas sem lance${x.propostas?` · ${x.propostas} proposta(s)`:''}</small></td><td class="r">${R(x.avaliacao)}</td><td class="r"><strong>${R(x.minimo)}</strong>${desc(x)?`<small>${Math.round(desc(x)*100)}% abaixo</small>`:''}</td><td>${dt(x.proxima)}<small>última falha ${dt(x.ultima_falha)}</small></td></tr>`).join('');
  $('vz').hidden=!!l.length}
 document.querySelector('form').addEventListener('input',ver);ver();
 </script></body></html>
