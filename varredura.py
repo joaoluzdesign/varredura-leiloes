@@ -5,7 +5,7 @@ receber lance e gera saida/relatorio.html e saida/leiloes.csv.
 Uso: python varredura.py [--sem-abrir]
 """
 import concurrent.futures as cf
-import csv, gzip, html, json, re, sys, time, urllib.error, urllib.request, webbrowser
+import csv, gzip, html, json, os, re, sys, time, urllib.error, urllib.request, webbrowser
 from datetime import datetime
 from pathlib import Path
 
@@ -397,6 +397,8 @@ def main():
             except Exception as e:
                 resumo.append({"fonte": n, "ok": False, "erro": str(e)})
                 print(f"  {n}: FALHOU ({e})", flush=True)
+                if os.environ.get("GITHUB_ACTIONS"):
+                    print(f"::warning::{n} falhou nesta varredura: {e}", flush=True)
     completar_anos(lotes)
     achados = cruzar_historico(lotes, {r["fonte"] for r in resumo if r["ok"]})
     salvar(achados, sorted(resumo, key=lambda r: r["fonte"]))

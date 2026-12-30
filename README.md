@@ -32,4 +32,4 @@ Se um site mudar de layout, o relatório avisa que a fonte falhou e mantém os l
 
 ## Página pública
 
-https://joaoluzdesign.github.io/varredura-leiloes/ mostra a última varredura publicada. Para atualizar, rode a varredura, copie `saida/relatorio.html` para `docs/index.html` e envie ao GitHub.
+https://joaoluzdesign.github.io/varredura-leiloes/ mostra a última varredura. O GitHub Actions roda `.github/workflows/diaria.yml` todo dia por volta das 6h17 (horário de Brasília), guarda o histórico em `dados/` e republica a página. Para rodar fora do horário: aba **Actions → Varredura diária → Run workflow**.
